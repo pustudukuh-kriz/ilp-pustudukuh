@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILP PUSTU DUKUH</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config={theme:{extend:{fontFamily:{jakarta:['Plus Jakarta Sans','sans-serif']},colors:{primary:'#0d9488',primaryDark:'#0f766e',accent:'#f59e0b',surface:'#f0fdfa',dark:'#134e4a'}}}}
+</script>
+  <style>
+*{font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#0d9488;border-radius:3px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.fade-in{animation:fadeIn .4s ease both}
+.slide-in{animation:slideIn .3s ease both}
+.card-hover{transition:all .2s}
+.card-hover:hover{transform:translateY(-3px);box-shadow:0 8px 25px rgba(13,148,136,.15)}
+.toast{position:fixed;top:20px;right:20px;z-index:9999;padding:12px 20px;border-radius:10px;color:#fff;font-weight:600;animation:fadeIn .3s ease;max-width:340px}
+.toast-success{background:#059669}.toast-error{background:#dc2626}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:flex;align-items:center;justify-content:center}
+.confirm-box{background:#fff;border-radius:16px;padding:24px;max-width:360px;width:90%;text-align:center}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-gray-50">
+  <div id="app" class="h-full w-full overflow-auto" style="background:linear-gradient(135deg,#f0fdfa 0%,#e0f2fe 50%,#f0fdf4 100%)"><!-- SIDEBAR -->
+   <div id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-gradient-to-b from-dark to-primaryDark text-white z-50 transform -translate-x-full transition-transform duration-300 overflow-y-auto" style="height:100%">
+    <div class="p-5 flex items-center justify-between border-b border-teal-600"><span class="font-bold text-lg">Menu</span> <button onclick="toggleSidebar()" class="p-1 hover:bg-teal-600 rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <nav class="p-4 space-y-2"><a href="https://forms.gle/tcTYwx9VBkGxRZqp6" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-teal-600 transition"><i data-lucide="clipboard-check" class="w-5 h-5"></i>Absensi Petugas</a> <a href="https://forms.gle/6pY9dDAQk5LVHGjr9" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-teal-600 transition"><i data-lucide="users" class="w-5 h-5"></i>Absensi Kader</a>
+    </nav>
+   </div>
+   <div id="sidebar-overlay" class="fixed inset-0 bg-black/40 z-40 hidden" onclick="toggleSidebar()"></div><!-- HOME BUTTON --> <button onclick="navigate('dashboard')" class="fixed top-20 right-4 z-40 p-3 bg-primary text-white rounded-full shadow-lg hover:bg-primaryDark hover:shadow-xl transition" title="Kembali ke Dashboard"> <i data-lucide="home" class="w-6 h-6"></i> </button><!-- TOAST -->
+   <div id="toast-container"></div><!-- CONFIRM MODAL -->
+   <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="confirm-box fade-in">
+     <div class="text-5xl mb-3">
+      ⚠️
+     </div>
+     <p id="confirm-msg" class="font-semibold text-gray-800 mb-4"></p>
+     <div class="flex gap-3 justify-center"><button id="confirm-yes" class="px-5 py-2 bg-red-500 text-white rounded-xl font-semibold hover:bg-red-600 transition">Hapus</button> <button id="confirm-no" class="px-5 py-2 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition">Batal</button>
+     </div>
+    </div>
+   </div><!-- LOGIN ADMIN MODAL -->
+   <div id="login-modal" class="modal-overlay hidden">
+    <div class="confirm-box fade-in">
+     <div class="text-4xl mb-3">
+      🔐
+     </div>
+     <h3 class="font-bold text-dark mb-3">Login Admin</h3>
+     <div class="space-y-3">
+      <div><input type="password" id="admin-password" placeholder="Masukkan password admin" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" autocomplete="off">
+      </div>
+      <div class="flex gap-3 justify-center"><button id="admin-login-btn" class="px-5 py-2 bg-primary text-white rounded-xl font-semibold hover:bg-primaryDark transition">Login</button> <button id="admin-cancel-btn" class="px-5 py-2 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 transition">Batal</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- HEADER -->
+   <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-lg border-b border-teal-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+     <div class="flex items-center gap-3"><button onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-teal-50 transition text-primary"><i data-lucide="menu" class="w-6 h-6"></i></button> <!-- LOGO PUSKESMAS SVG -->
+      <svg viewbox="0 0 60 60" class="w-11 h-11 flex-shrink-0"><circle cx="30" cy="30" r="28" fill="#0d9488" stroke="#134e4a" stroke-width="2" /> <rect x="26" y="14" width="8" height="32" rx="2" fill="white" /> <rect x="14" y="26" width="32" height="8" rx="2" fill="white" /> <circle cx="30" cy="30" r="6" fill="#f59e0b" /> <circle cx="30" cy="30" r="3" fill="white" />
+      </svg>
+      <div class="min-w-0">
+       <h1 id="app-title" class="text-sm sm:text-base font-extrabold text-dark leading-tight truncate">ILP PUSTU DUKUH</h1>
+       <p class="text-xs text-teal-600 font-medium truncate">Puskesmas Dukuh Kota Pekalongan</p>
+      </div>
+     </div>
+     <div class="text-right flex-shrink-0">
+      <div id="clock-date" class="text-xs font-semibold text-dark"></div>
+      <div id="clock-time" class="text-lg font-bold text-primary tabular-nums"></div>
+     </div>
+    </div>
+   </header><!-- MAIN CONTENT -->
+   <main id="main-content" class="max-w-7xl mx-auto px-4 py-6"><!-- Will be rendered by JS -->
+   </main>
+  </div><!-- FOOTER MARQUEE -->
+  <div class="fixed bottom-0 left-0 right-0 z-20 bg-gradient-to-r from-primary to-primaryDark text-white text-center py-2 overflow-hidden">
+   <style>
+      @keyframes marquee {
+        from { transform: translateX(100%); }
+        to { transform: translateX(-100%); }
+      }
+      .marquee-text { animation: marquee 15s linear infinite; }
+    </style>
+   <div class="marquee-text font-bold text-sm">
+    ⭐ PUSTU Dukuh Semakin Dekat dalam Melayani Masyarakat ⭐
+   </div>
+  </div>
+  <script>
+// ===== GLOBALS =====
+let ALL_DATA = [];
+let currentView = 'dashboard';
+let currentPustu = '';
+let currentKelurahan = '';
+let confirmCallback = null;
+let isAdminLoggedIn = false;
+let pendingDeleteId = null;
+const ADMIN_PASSWORD = 'admin123'; // Password admin (bisa diubah)
+
+const defaultConfig = {
+  app_title: 'ILP PUSTU DUKUH',
+  background_color: '#f0fdfa',
+  surface_color: '#ffffff',
+  text_color: '#134e4a',
+  primary_color: '#0d9488',
+  accent_color: '#f59e0b',
+  font_family: 'Plus Jakarta Sans',
+  font_size: 14
+};
+
+// ===== ELEMENT SDK =====
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => {
+    const c = k => config[k] || defaultConfig[k];
+    const appDiv = document.getElementById('app');
+    appDiv.style.backgroundImage = 'url(https://pkm-dukuh.pekalongankota.go.id/upload/halaman/halaman_.jpg)';
+    appDiv.style.backgroundSize = 'cover';
+    appDiv.style.backgroundPosition = 'center';
+    appDiv.style.backgroundAttachment = 'fixed';
+    appDiv.style.backgroundRepeat = 'no-repeat';
+    appDiv.style.backgroundColor = '#f0fdfa';
+    document.getElementById('app-title').textContent = c('app_title');
+    document.body.style.fontFamily = `${c('font_family')}, Plus Jakarta Sans, sans-serif`;
+    const base = c('font_size');
+    document.body.style.fontSize = base + 'px';
+  },
+  mapToCapabilities: (config) => {
+    const c = k => config[k] || defaultConfig[k];
+    const mut = (key) => ({
+      get: () => c(key),
+      set: (v) => { config[key] = v; window.elementSdk.setConfig({ [key]: v }); }
+    });
+    return {
+      recolorables: [mut('background_color'), mut('surface_color'), mut('text_color'), mut('primary_color'), mut('accent_color')],
+      borderables: [],
+      fontEditable: mut('font_family'),
+      fontSizeable: mut('font_size')
+    };
+  },
+  mapToEditPanelValues: (config) => new Map([
+    ['app_title', config.app_title || defaultConfig.app_title]
+  ])
+});
+
+// ===== DATA SDK =====
+const dataHandler = {
+  onDataChanged(data) {
+    ALL_DATA = data;
+    renderCurrentView();
+  }
+};
+(async()=>{
+  const r = await window.dataSdk.init(dataHandler);
+  if(!r.isOk) console.error('Data SDK init failed');
+})();
+
+// ===== UTILS =====
+function showToast(msg, type='success') {
+  const d = document.createElement('div');
+  d.className = `toast toast-${type}`;
+  d.textContent = msg;
+  document.getElementById('toast-container').appendChild(d);
+  setTimeout(()=>d.remove(), 3000);
+}
+
+function showConfirm(msg, cb) {
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-modal').classList.remove('hidden');
+  confirmCallback = cb;
+}
+document.getElementById('confirm-yes').onclick = () => {
+  document.getElementById('confirm-modal').classList.add('hidden');
+  if(confirmCallback) confirmCallback();
+};
+document.getElementById('confirm-no').onclick = () => {
+  document.getElementById('confirm-modal').classList.add('hidden');
+  confirmCallback = null;
+};
+
+// ===== ADMIN LOGIN =====
+function showAdminLogin(deleteId) {
+  if(isAdminLoggedIn) {
+    // Langsung hapus jika sudah login
+    proceedDelete(deleteId);
+  } else {
+    // Tampilkan login modal
+    pendingDeleteId = deleteId;
+    document.getElementById('login-modal').classList.remove('hidden');
+    document.getElementById('admin-password').value = '';
+    document.getElementById('admin-password').focus();
+  }
+}
+
+document.getElementById('admin-login-btn').onclick = () => {
+  const pwd = document.getElementById('admin-password').value;
+  if(pwd === ADMIN_PASSWORD) {
+    isAdminLoggedIn = true;
+    document.getElementById('login-modal').classList.add('hidden');
+    showToast('Login admin berhasil! Anda bisa menghapus data.');
+    // Auto logout setelah 5 menit
+    setTimeout(() => {
+      isAdminLoggedIn = false;
+      showToast('Sesi admin berakhir');
+    }, 5 * 60 * 1000);
+    
+    if(pendingDeleteId) {
+      proceedDelete(pendingDeleteId);
+      pendingDeleteId = null;
+    }
+  } else {
+    showToast('Password admin salah!', 'error');
+    document.getElementById('admin-password').value = '';
+  }
+};
+
+document.getElementById('admin-cancel-btn').onclick = () => {
+  document.getElementById('login-modal').classList.add('hidden');
+  pendingDeleteId = null;
+};
+
+// Enter key untuk login
+document.getElementById('admin-password').addEventListener('keypress', (e) => {
+  if(e.key === 'Enter') {
+    document.getElementById('admin-login-btn').click();
+  }
+});
+
+function proceedDelete(recordId) {
+  const rec = ALL_DATA.find(d => d.__backendId === recordId);
+  if(rec) {
+    showConfirm('Yakin ingin menghapus data ini?', async()=>{
+      const btn = document.querySelector(`[data-id="${recordId}"]`);
+      if(btn) btn.disabled = true;
+      const r = await window.dataSdk.delete(rec);
+      if(r.isOk) showToast('Data berhasil dihapus');
+      else showToast('Gagal menghapus', 'error');
+      if(btn) btn.disabled = false;
+    });
+  }
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  sb.classList.toggle('-translate-x-full');
+  ov.classList.toggle('hidden');
+}
+
+function updateClock() {
+  const now = new Date();
+  const opts = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
+  document.getElementById('clock-date').textContent = now.toLocaleDateString('id-ID', opts);
+  document.getElementById('clock-time').textContent = now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function navigate(view, params={}) {
+  currentView = view;
+  if(params.pustu) currentPustu = params.pustu;
+  if(params.kelurahan) currentKelurahan = params.kelurahan;
+  window.scrollTo({top:0,behavior:'smooth'});
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  const m = document.getElementById('main-content');
+  switch(currentView) {
+    case 'dashboard': m.innerHTML = renderDashboard(); break;
+    case 'pustu_menu': m.innerHTML = renderPustuMenu(); break;
+    case 'skrining_select': m.innerHTML = renderSkriningSelect(); break;
+    case 'skrining_form': m.innerHTML = renderSkriningForm(); break;
+    case 'riwayat_skrining': m.innerHTML = renderRiwayatSkrining(); break;
+    case 'kunjungan_form': m.innerHTML = renderKunjunganForm(); break;
+    case 'riwayat_kunjungan': m.innerHTML = renderRiwayatKunjungan(); break;
+    case 'posyandu_menu': m.innerHTML = renderPosyanduMenu(); break;
+    case 'posyandu_skrining_select': m.innerHTML = renderPosyanduSkriningSelect(); break;
+    case 'posyandu_skrining_form': m.innerHTML = renderSkriningForm(true); break;
+    case 'posyandu_riwayat': m.innerHTML = renderRiwayatSkrining(true); break;
+    case 'pemantauan': m.innerHTML = renderPemantauan(); break;
+    case 'pemantauan_form': m.innerHTML = renderPemantauanForm(); break;
+    case 'pemantauan_data': m.innerHTML = renderPemantauanData(); break;
+    case 'penyakit': m.innerHTML = renderPenyakit(); break;
+    case 'alkes': m.innerHTML = renderAlkes(); break;
+    default: m.innerHTML = renderDashboard();
+  }
+  lucide.createIcons();
+  attachEvents();
+}
+
+function attachEvents() {
+  document.querySelectorAll('[data-action]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      const action = el.dataset.action;
+      if(action === 'delete') {
+        const id = el.dataset.id;
+        showAdminLogin(id);
+      }
+    });
+  });
+
+  // Handle answer buttons for skrining form
+  document.querySelectorAll('.sk-answer').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      const q = btn.dataset.q;
+      const val = btn.dataset.val;
+      document.getElementById(`sk-q${q}`).value = val;
+      
+      // Update button styles
+      const parent = btn.closest('.border');
+      parent.querySelectorAll('.sk-answer').forEach(b => {
+        if(b.dataset.val === val) {
+          b.style.background = val === '1' ? '#dcfce7' : '#f3f4f6';
+          b.style.color = val === '1' ? '#15803d' : '#666';
+          b.style.fontWeight = 'bold';
+        } else {
+          b.style.background = '#f3f4f6';
+          b.style.color = '#999';
+          b.style.fontWeight = 'normal';
+        }
+      });
+    });
+  });
+}
+
+function getByType(type, pustu) {
+  return ALL_DATA.filter(d => d.type === type && (!pustu || d.pustu === pustu));
+}
+
+// ===== VOICE =====
+let voicePlayed = false;
+function playWelcome() {
+  if(voicePlayed) return;
+  voicePlayed = true;
+  try {
+    const u = new SpeechSynthesisUtterance('Selamat datang di Integrasi Layanan Primer Puskesmas Pembantu PUSTU Dukuh Kota Pekalongan');
+    u.lang = 'id-ID'; u.rate = 0.9;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+document.addEventListener('click', playWelcome, {once:true});
+document.addEventListener('touchstart', playWelcome, {once:true});
+
+// ===== CHART HELPERS =====
+function pieChart(data, size=200) {
+  if(!data.length) return '<p class="text-gray-400 text-center py-4">Belum ada data</p>';
+  const total = data.reduce((s,d)=>s+d.value,0);
+  if(!total) return '<p class="text-gray-400 text-center py-4">Belum ada data</p>';
+  const colors = ['#0d9488','#f59e0b','#3b82f6','#ef4444','#8b5cf6','#ec4899','#06b6d4','#84cc16','#f97316','#6366f1'];
+  let acc = 0;
+  let paths = '';
+  data.forEach((d,i) => {
+    const pct = d.value/total;
+    const start = acc * 2 * Math.PI - Math.PI/2;
+    acc += pct;
+    const end = acc * 2 * Math.PI - Math.PI/2;
+    const large = pct > 0.5 ? 1 : 0;
+    const r = size/2 - 5;
+    const cx = size/2, cy = size/2;
+    const x1 = cx + r*Math.cos(start), y1 = cy + r*Math.sin(start);
+    const x2 = cx + r*Math.cos(end), y2 = cy + r*Math.sin(end);
+    if(pct >= 0.999) {
+      paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${colors[i%colors.length]}"/>`;
+    } else {
+      paths += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z" fill="${colors[i%colors.length]}"/>`;
+    }
+  });
+  let legend = data.map((d,i)=>`<div class="flex items-center gap-2 text-xs"><span class="w-3 h-3 rounded-full flex-shrink-0" style="background:${colors[i%colors.length]}"></span><span class="truncate">${d.label}: ${d.value}</span></div>`).join('');
+  return `<div class="flex flex-col items-center gap-3"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${paths}</svg><div class="flex flex-wrap gap-2 justify-center">${legend}</div></div>`;
+}
+
+function lineChart(data) {
+  if(!data.length) return '<p class="text-gray-400 text-center py-4">Belum ada data</p>';
+  const max = Math.max(...data.map(d=>d.value),1);
+  const width = Math.max(data.length * 60, 300);
+  const height = 250;
+  const padding = 40;
+  const plotWidth = width - padding * 2;
+  const plotHeight = height - padding * 2;
+  
+  let points = '';
+  let path = '';
+  data.forEach((d, i) => {
+    const x = padding + (i / (data.length - 1 || 1)) * plotWidth;
+    const y = height - padding - (d.value / max) * plotHeight;
+    points += `<circle cx="${x}" cy="${y}" r="4" fill="#0d9488" stroke="white" stroke-width="2"/><text x="${x}" y="${height - 20}" text-anchor="middle" font-size="11" fill="#666">${d.label}</text><text x="${x}" y="${y - 8}" text-anchor="middle" font-size="10" fill="#0d9488" font-weight="bold">${d.value}</text>`;
+    if(i === 0) path += `M${x},${y}`;
+    else path += `L${x},${y}`;
+  });
+  
+  return `<div class="overflow-x-auto"><svg width="${width}" height="${height}" style="min-width:${width}px"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#0d9488;stop-opacity:0.3" /><stop offset="100%" style="stop-color:#0d9488;stop-opacity:0" /></linearGradient></defs><line x1="${padding}" y1="${height-padding}" x2="${width-padding}" y2="${height-padding}" stroke="#ddd" stroke-width="2"/><line x1="${padding}" y1="${padding}" x2="${padding}" y2="${height-padding}" stroke="#ddd" stroke-width="2"/>${[1,2,3,4].map(i=>`<line x1="${padding}" y1="${height-padding-i*plotHeight/4}" x2="${width-padding}" y2="${height-padding-i*plotHeight/4}" stroke="#f0f0f0" stroke-width="1"/><text x="${padding-5}" y="${height-padding-i*plotHeight/4+3}" text-anchor="end" font-size="10" fill="#999">${Math.round(max*i/4)}</text>`).join('')}<path d="${path}" stroke="#0d9488" stroke-width="2.5" fill="url(#grad)"/>${points}</svg></div>`;
+}
+
+function barChart(data) {
+  if(!data.length) return '<p class="text-gray-400 text-center py-4">Belum ada data</p>';
+  const max = Math.max(...data.map(d=>d.value),1);
+  const colors = ['#0d9488','#f59e0b','#3b82f6','#ef4444','#8b5cf6','#ec4899','#06b6d4','#84cc16','#f97316','#6366f1'];
+  const chartWidth = Math.max(data.length * 80, 600);
+  const chartHeight = 350;
+  const padding = {top: 20, right: 20, bottom: 60, left: 40};
+  const plotWidth = chartWidth - padding.left - padding.right;
+  const plotHeight = chartHeight - padding.top - padding.bottom;
+  const barWidth = plotWidth / data.length * 0.7;
+  const barSpacing = plotWidth / data.length;
+
+  let bars = '';
+  let labels = '';
+  let gridLines = '';
+
+  // Grid lines
+  for(let i = 0; i <= 5; i++) {
+    const y = padding.top + (i / 5) * plotHeight;
+    const value = Math.round(max * (5 - i) / 5);
+    gridLines += `<line x1="${padding.left}" y1="${y}" x2="${chartWidth - padding.right}" y2="${y}" stroke="#e5e7eb" stroke-width="1"/>
+    <text x="${padding.left - 5}" y="${y + 4}" text-anchor="end" font-size="11" fill="#999">${value}</text>`;
+  }
+
+  // Bars and labels
+  data.forEach((d, i) => {
+    const barHeight = (d.value / max) * plotHeight;
+    const x = padding.left + i * barSpacing + (barSpacing - barWidth) / 2;
+    const y = padding.top + plotHeight - barHeight;
+
+    bars += `<rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" fill="${colors[i % colors.length]}" stroke="white" stroke-width="2" class="bar-item" style="transition: opacity 0.3s; cursor: pointer;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"/>
+    <text x="${x + barWidth/2}" y="${y - 8}" text-anchor="middle" font-size="13" fill="${colors[i % colors.length]}" font-weight="bold">${d.value}</text>`;
+
+    labels += `<text x="${x + barWidth/2}" y="${chartHeight - padding.bottom + 15}" text-anchor="middle" font-size="11" fill="#333" font-weight="600">${d.label}</text>`;
+  });
+
+  // Y-axis label
+  const yAxisLabel = `<text x="15" y="${chartHeight/2}" text-anchor="middle" font-size="11" fill="#666" transform="rotate(-90 15 ${chartHeight/2})">Jumlah Kasus</text>`;
+
+  return `<div class="overflow-x-auto flex justify-center py-4">
+    <svg width="${chartWidth}" height="${chartHeight}" style="min-width: ${chartWidth}px;">
+      <!-- Background -->
+      <rect width="${chartWidth}" height="${chartHeight}" fill="white"/>
+      <!-- Grid lines -->
+      ${gridLines}
+      <!-- Axes -->
+      <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${chartHeight - padding.bottom}" stroke="#333" stroke-width="2"/>
+      <line x1="${padding.left}" y1="${chartHeight - padding.bottom}" x2="${chartWidth - padding.right}" y2="${chartHeight - padding.bottom}" stroke="#333" stroke-width="2"/>
+      <!-- Y-axis label -->
+      ${yAxisLabel}
+      <!-- Bars -->
+      ${bars}
+      <!-- Labels -->
+      ${labels}
+    </svg>
+  </div>`;
+}
+
+// ===== BACK BUTTON =====
+function backBtn(target='dashboard', params={}) {
+  return `<button onclick="navigate('${target}',${JSON.stringify(params).replace(/"/g,"'")})" class="flex items-center gap-2 text-primary font-semibold mb-4 hover:underline"><i data-lucide="arrow-left" class="w-4 h-4"></i>Kembali</button>`;
+}
+
+// ===== CARD =====
+function card(icon, title, desc, onclick, color='from-teal-500 to-teal-600') {
+  return `<div class="card-hover bg-white rounded-2xl shadow-md overflow-hidden cursor-pointer border border-gray-100" onclick="${onclick}">
+    <div class="bg-gradient-to-br ${color} p-4 flex items-center justify-center"><i data-lucide="${icon}" class="w-10 h-10 text-white"></i></div>
+    <div class="p-4"><h3 class="font-bold text-dark text-sm">${title}</h3><p class="text-xs text-gray-500 mt-1">${desc}</p></div></div>`;
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const skriningData = ALL_DATA.filter(d=>d.type==='skrining');
+  const types = {};
+  skriningData.forEach(s=>{const t=s.skrining_type||'Lainnya';types[t]=(types[t]||0)+1;});
+  const lineData = Object.entries(types).map(([k,v])=>({label:k,value:v}));
+
+  return `<div class="fade-in space-y-6">
+    <div class="text-center mb-2">
+      <h2 class="text-2xl font-extrabold text-dark">Dashboard Utama</h2>
+      <p class="text-teal-600 text-sm mt-1">Integrasi Layanan Primer Puskesmas Pembantu Dukuh</p>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      ${card('building-2','PUSTU PABEAN','Pelayanan Kesehatan',"navigate('pustu_menu',{pustu:'PABEAN'})",'from-teal-500 to-teal-700')}
+      ${card('building','PUSTU BANDENGAN','Pelayanan Kesehatan',"navigate('pustu_menu',{pustu:'BANDENGAN'})",'from-cyan-500 to-cyan-700')}
+      ${card('baby','POSYANDU','Data & Skrining Posyandu',"navigate('posyandu_menu')",'from-amber-500 to-amber-600')}
+      ${card('map-pin','PEMANTAUAN WILAYAH','Laporan Wilayah',"navigate('pemantauan')",'from-blue-500 to-blue-700')}
+      ${card('bar-chart-3','10 BESAR PENYAKIT','Data Penyakit',"navigate('penyakit')",'from-red-500 to-red-600')}
+      ${card('stethoscope','ALKES','Alat Kesehatan',"navigate('alkes')",'from-purple-500 to-purple-700')}
+    </div>
+    ${skriningData.length ? `<div class="bg-white rounded-2xl shadow p-6 border border-gray-100"><h3 class="font-bold text-dark mb-4 flex items-center gap-2"><i data-lucide="trending-up" class="w-5 h-5 text-primary"></i>Ringkasan Skrining</h3>${lineChart(lineData)}</div>` : ''}
+    <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+      <div class="p-4 border-b border-gray-100">
+        <h3 class="font-bold text-dark flex items-center gap-2"><i data-lucide="map" class="w-5 h-5 text-primary"></i>Peta Wilayah Pelayanan</h3>
+      </div>
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.8234567890123!2d109.6789!3d-6.8901!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6fb5a1b2c3d4e5%3A0x1234567890abcdef!2sPadukuhan%20Kraton%2C%20Pekalongan!5e0!3m2!1sid!2sid!4v1234567890123" width="100%" height="350" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="p-4 bg-gray-50 text-center">
+        <a href="https://maps.app.goo.gl/eyqj3Tt7prqoFVWQ9" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-primary font-semibold hover:underline"><i data-lucide="external-link" class="w-4 h-4"></i>Buka di Google Maps</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ===== PUSTU MENU =====
+function renderPustuMenu() {
+  return `<div class="fade-in space-y-4">
+    ${backBtn()}
+    <h2 class="text-xl font-extrabold text-dark">PUSTU ${currentPustu}</h2>
+    <div class="grid grid-cols-2 gap-4">
+      ${card('heart-pulse','Skrining Kesehatan','HT, DM, Obesitas, dll',"navigate('skrining_select')",'from-rose-500 to-rose-600')}
+      ${card('file-text','Laporan Kader','Google Spreadsheet',"window.open('https://docs.google.com/spreadsheets/d/16F3eHY4AFfQIH87lsDHqGR49Iw5_fTUWa1YyjQDPyfc/edit?gid=730835636#gid=730835636','_blank')",'from-green-500 to-green-600')}
+      ${card('home','Kunjungan Rumah','Input & Riwayat',"navigate('kunjungan_form')",'from-indigo-500 to-indigo-600')}
+      ${card('clipboard-list','Riwayat Skrining','Lihat Data Skrining',"navigate('riwayat_skrining')",'from-orange-500 to-orange-600')}
+    </div>
+  </div>`;
+}
+
+// ===== SKRINING SELECT =====
+const SKRINING_TYPES = ['HT','DM','ADL','PUMA','SKILAS','OBESITAS','TB'];
+
+function renderSkriningSelect() {
+  const icons = {HT:'heart',DM:'droplets',ADL:'activity',PUMA:'cigarette',SKILAS:'brain',OBESITAS:'scale',TB:'wind'};
+  return `<div class="fade-in space-y-4">
+    ${backBtn('pustu_menu')}
+    <h2 class="text-xl font-extrabold text-dark">Skrining Kesehatan - PUSTU ${currentPustu}</h2>
+    <p class="text-sm text-gray-500">Pilih jenis skrining:</p>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      ${SKRINING_TYPES.map(t=>`<div class="card-hover bg-white rounded-2xl shadow p-4 cursor-pointer border border-gray-100 text-center" onclick="currentSkriningType='${t}';navigate('skrining_form')">
+        <i data-lucide="${icons[t]||'activity'}" class="w-8 h-8 mx-auto mb-2 text-primary"></i>
+        <span class="font-bold text-sm text-dark">${t}</span>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+let currentSkriningType = '';
+let currentTempatSkrining = '';
+
+// ===== SKRINING FORM =====
+function renderSkriningForm(isPosyandu=false) {
+  const t = currentSkriningType;
+  let questions = '';
+  if(t==='OBESITAS') {
+    questions = `
+      <div><label class="block text-sm font-semibold mb-1">Berat Badan (kg)</label><input type="number" step="0.1" id="sk-bb" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      <div><label class="block text-sm font-semibold mb-1">Tinggi Badan (m)</label><input type="number" step="0.01" id="sk-tb" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      <div class="bg-teal-50 p-3 rounded-xl text-sm text-teal-700">IMT akan dihitung otomatis</div>`;
+  } else if(t==='HT') {
+    questions = `
+      ${['Sering makan asin?','Sering sakit kepala?','Tengkuk terasa nyeri?','Mudah lelah?','Penglihatan kabur?','Riwayat keluarga hipertensi?'].map((q,i)=>`<div class="border border-gray-200 rounded-xl p-3">
+        <p class="text-sm font-semibold mb-2">${q}</p>
+        <div class="flex gap-2">
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="1" style="background:#dcfce7;color:#15803d">Ya</button>
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="0" style="background:#f3f4f6;color:#666">Tidak</button>
+        </div>
+        <input type="hidden" id="sk-q${i}" value="">
+      </div>`).join('')}
+      <div><label class="block text-sm font-semibold mb-1">Tekanan Darah Sistolik (mmHg)</label><input type="number" id="sk-sistol" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none"></div>
+      <div><label class="block text-sm font-semibold mb-1">Tekanan Darah Diastolik (mmHg)</label><input type="number" id="sk-diastol" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none"></div>`;
+  } else if(t==='DM') {
+    questions = `
+      ${['Riwayat keluarga diabetes?','Sering haus berlebihan?','Sering buang air kecil?','Berat badan turun tanpa sebab?','Luka sulit sembuh?','Sering kesemutan?'].map((q,i)=>`<div class="border border-gray-200 rounded-xl p-3">
+        <p class="text-sm font-semibold mb-2">${q}</p>
+        <div class="flex gap-2">
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="1" style="background:#dcfce7;color:#15803d">Ya</button>
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="0" style="background:#f3f4f6;color:#666">Tidak</button>
+        </div>
+        <input type="hidden" id="sk-q${i}" value="">
+      </div>`).join('')}
+      <div><label class="block text-sm font-semibold mb-1">Gula Darah Sewaktu (mg/dL)</label><input type="number" id="sk-gds" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none"></div>`;
+  } else if(t==='PUMA') {
+    questions = `
+      ${['Apakah Anda merokok?','Pernah merokok sebelumnya?','Ada anggota keluarga perokok?','Terpapar asap rokok di tempat kerja?','Mengonsumsi alkohol?'].map((q,i)=>`<div class="border border-gray-200 rounded-xl p-3">
+        <p class="text-sm font-semibold mb-2">${q}</p>
+        <div class="flex gap-2">
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="1" style="background:#dcfce7;color:#15803d">Ya</button>
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="0" style="background:#f3f4f6;color:#666">Tidak</button>
+        </div>
+        <input type="hidden" id="sk-q${i}" value="">
+      </div>`).join('')}`;
+  } else if(t==='SKILAS') {
+    questions = `
+      ${['Sering lupa kejadian baru?','Kesulitan mengingat nama?','Sulit konsentrasi?','Tersesat di tempat yang dikenal?','Kesulitan mengambil keputusan?','Perubahan perilaku/emosi?'].map((q,i)=>`<div class="border border-gray-200 rounded-xl p-3">
+        <p class="text-sm font-semibold mb-2">${q}</p>
+        <div class="flex gap-2">
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="1" style="background:#dcfce7;color:#15803d">Ya</button>
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="0" style="background:#f3f4f6;color:#666">Tidak</button>
+        </div>
+        <input type="hidden" id="sk-q${i}" value="">
+      </div>`).join('')}`;
+  } else if(t==='ADL') {
+    questions = `
+      ${['Mampu makan sendiri?','Mampu mandi sendiri?','Mampu berpakaian sendiri?','Mampu ke toilet sendiri?','Mampu berpindah tempat?','Mampu berjalan?'].map((q,i)=>`<div class="border border-gray-200 rounded-xl p-3">
+        <p class="text-sm font-semibold mb-2">${q}</p>
+        <div class="flex gap-2">
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="1" style="background:#dcfce7;color:#15803d">Mandiri</button>
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="0" style="background:#f3f4f6;color:#666">Dibantu</button>
+        </div>
+        <input type="hidden" id="sk-q${i}" value="">
+      </div>`).join('')}`;
+  } else if(t==='TB') {
+    questions = `
+      ${['Batuk lebih dari 2 minggu?','Batuk berdarah?','Sesak napas?','Demam lama?','Keringat malam?','Berat badan turun drastis?','Riwayat kontak pasien TB?'].map((q,i)=>`<div class="border border-gray-200 rounded-xl p-3">
+        <p class="text-sm font-semibold mb-2">${q}</p>
+        <div class="flex gap-2">
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="1" style="background:#dcfce7;color:#15803d">Ya</button>
+          <button type="button" class="sk-answer flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition" data-q="${i}" data-val="0" style="background:#f3f4f6;color:#666">Tidak</button>
+        </div>
+        <input type="hidden" id="sk-q${i}" value="">
+      </div>`).join('')}`;
+  }
+
+  const tempatInput = isPosyandu ? `<div><label class="block text-sm font-semibold mb-1">Tempat Skrining</label><input type="text" id="sk-tempat" placeholder="contoh: Posyandu Mawar" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>` : '';
+
+  const backTarget = isPosyandu ? 'posyandu_skrining_select' : 'skrining_select';
+
+  return `<div class="fade-in space-y-4">
+    ${backBtn(backTarget)}
+    <h2 class="text-xl font-extrabold text-dark">Skrining ${t}</h2>
+    <form id="skrining-form" class="bg-white rounded-2xl shadow p-6 space-y-4 border border-gray-100" onsubmit="return false;">
+      <div><label class="block text-sm font-semibold mb-1">Nama</label><input type="text" id="sk-nama" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      <div><label class="block text-sm font-semibold mb-1">Umur</label><input type="number" id="sk-umur" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      <div><label class="block text-sm font-semibold mb-1">NIK</label><input type="text" id="sk-nik" maxlength="16" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      ${tempatInput}
+      <hr class="border-gray-100">
+      <h3 class="font-bold text-dark">Pertanyaan Skrining</h3>
+      ${questions}
+      <button type="submit" id="sk-submit" class="w-full py-3 bg-gradient-to-r from-primary to-primaryDark text-white rounded-xl font-bold hover:shadow-lg transition">
+        <span id="sk-submit-text">Submit Skrining</span>
+        <span id="sk-submit-loading" class="hidden">⏳ Menyimpan...</span>
+      </button>
+    </form>
+  </div>`;
+}
+
+// ===== INTERPRET SKRINING =====
+function interpretSkrining(type, data) {
+  const d = JSON.parse(data);
+  if(type==='OBESITAS') {
+    const imt = d.imt;
+    if(imt < 18.5) return 'Berat Badan Kurang (Underweight)';
+    if(imt < 25) return 'Normal';
+    if(imt < 30) return 'Kelebihan Berat Badan (Overweight)';
+    return 'Obesitas';
+  }
+  if(type==='HT') {
+    const s = d.sistol||0, di = d.diastol||0, ycount = d.yesCount||0;
+    if(s >= 140 || di >= 90) return 'Hipertensi';
+    if(s >= 120 || di >= 80) return 'Pra-Hipertensi';
+    if(ycount >= 3) return 'Risiko Tinggi HT';
+    return 'Normal';
+  }
+  if(type==='DM') {
+    const gds = d.gds||0, ycount = d.yesCount||0;
+    if(gds >= 200) return 'Diabetes Mellitus';
+    if(gds >= 140) return 'Pra-Diabetes';
+    if(ycount >= 3) return 'Risiko Tinggi DM';
+    return 'Normal';
+  }
+  if(type==='ADL') {
+    const mandi = d.mandiriCount||0, total = d.totalQuestions||6;
+    if(mandi === total) return 'Mandiri Penuh';
+    if(mandi >= 4) return 'Mandiri Sebagian';
+    return 'Ketergantungan';
+  }
+  const ycount = d.yesCount||0;
+  if(type==='PUMA') return ycount >= 3 ? 'Risiko Tinggi Penyakit Akibat Rokok' : ycount >= 1 ? 'Risiko Sedang' : 'Risiko Rendah';
+  if(type==='SKILAS') return ycount >= 4 ? 'Gangguan Kognitif Berat' : ycount >= 2 ? 'Gangguan Kognitif Ringan' : 'Normal';
+  if(type==='TB') return ycount >= 3 ? 'Suspek TB - Rujuk Pemeriksaan' : ycount >= 1 ? 'Risiko TB - Perlu Evaluasi' : 'Risiko Rendah TB';
+  return 'Belum Diinterpretasi';
+}
+
+// ===== HANDLE SKRINING SUBMIT =====
+document.addEventListener('click', async (e) => {
+  // Skrining form submit
+  if(e.target.closest('#sk-submit')) {
+    e.preventDefault();
+    const nama = document.getElementById('sk-nama')?.value?.trim();
+    const umur = document.getElementById('sk-umur')?.value;
+    const nik = document.getElementById('sk-nik')?.value?.trim();
+    if(!nama||!umur||!nik){showToast('Lengkapi data pasien','error');return;}
+
+    if(ALL_DATA.length >= 999){showToast('Batas data tercapai (999)','error');return;}
+
+    const t = currentSkriningType;
+    let sData = {};
+    const selects = document.querySelectorAll('#skrining-form select');
+    let yesCount = 0, mandiriCount = 0;
+    
+    selects.forEach(sel => {
+      if(sel.value === '1') yesCount++;
+      if(sel.value === '1' && (t === 'ADL')) mandiriCount++;
+    });
+
+    if(t==='OBESITAS') {
+      const bb = parseFloat(document.getElementById('sk-bb')?.value)||0;
+      const tb = parseFloat(document.getElementById('sk-tb')?.value)||0;
+      if(!bb||!tb){showToast('Lengkapi BB dan TB','error');return;}
+      const imt = bb/(tb*tb);
+      sData = {bb,tb,imt:Math.round(imt*10)/10};
+    } else if(t==='HT') {
+      sData = {yesCount, sistol:parseInt(document.getElementById('sk-sistol')?.value)||0, diastol:parseInt(document.getElementById('sk-diastol')?.value)||0};
+    } else if(t==='DM') {
+      sData = {yesCount, gds:parseInt(document.getElementById('sk-gds')?.value)||0};
+    } else if(t==='ADL') {
+      sData = {mandiriCount, totalQuestions: 6};
+    } else {
+      sData = {yesCount};
+    }
+
+    const dataStr = JSON.stringify(sData);
+    const result_text = interpretSkrining(t, dataStr);
+
+    const tempat = document.getElementById('sk-tempat')?.value?.trim()||'';
+    const isPosyandu = currentView === 'posyandu_skrining_form';
+
+    const btn = document.getElementById('sk-submit');
+    const btnText = document.getElementById('sk-submit-text');
+    const btnLoad = document.getElementById('sk-submit-loading');
+    btn.disabled = true; btnText.classList.add('hidden'); btnLoad.classList.remove('hidden');
+
+    const r = await window.dataSdk.create({
+      type: 'skrining',
+      pustu: isPosyandu ? 'POSYANDU' : currentPustu,
+      nama, umur: parseInt(umur), nik,
+      skrining_type: t,
+      skrining_data: dataStr,
+      skrining_result: result_text,
+      tempat_skrining: tempat,
+      kelurahan:'', kategori:'', deskripsi:'', alamat:'', keluhan:'',
+      penyakit:'', jumlah:0, bulan:'',
+      created_at: new Date().toISOString()
+    });
+
+    btn.disabled = false; btnText.classList.remove('hidden'); btnLoad.classList.add('hidden');
+
+    if(r.isOk) {
+      showToast(`Skrining ${t} tersimpan! Hasil: ${result_text}`);
+      // show result modal
+      const m = document.getElementById('main-content');
+      const resultColor = result_text.includes('Normal') || result_text.includes('Mandiri') || result_text.includes('Rendah') ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+      const resultDiv = document.createElement('div');
+      resultDiv.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40';
+      resultDiv.innerHTML = `<div class="bg-white rounded-2xl p-6 max-w-sm w-11/12 text-center fade-in shadow-2xl">
+        <div class="text-5xl mb-3">${result_text.includes('Normal')||result_text.includes('Mandiri')||result_text.includes('Rendah')?'✅':'⚠️'}</div>
+        <h3 class="font-bold text-lg text-dark mb-2">Hasil Skrining ${t}</h3>
+        <p class="font-semibold mb-1">${nama}, ${umur} tahun</p>
+        <div class="inline-block px-4 py-2 rounded-xl font-bold ${resultColor} mt-2">${result_text}</div>
+        ${t==='OBESITAS'?`<p class="mt-2 text-sm text-gray-500">IMT: ${JSON.parse(dataStr).imt}</p>`:''}
+        <button onclick="this.closest('.fixed').remove()" class="mt-4 w-full py-2 bg-primary text-white rounded-xl font-bold hover:bg-primaryDark transition">Tutup</button>
+      </div>`;
+      document.body.appendChild(resultDiv);
+    } else {
+      showToast('Gagal menyimpan','error');
+    }
+  }
+
+  // Kunjungan submit
+  if(e.target.closest('#kj-submit')) {
+    e.preventDefault();
+    const nama = document.getElementById('kj-nama')?.value?.trim();
+    const umur = document.getElementById('kj-umur')?.value;
+    const nik = document.getElementById('kj-nik')?.value?.trim();
+    const alamat = document.getElementById('kj-alamat')?.value?.trim();
+    const keluhan = document.getElementById('kj-keluhan')?.value?.trim();
+    if(!nama||!umur||!nik||!alamat||!keluhan){showToast('Lengkapi semua data','error');return;}
+    if(ALL_DATA.length >= 999){showToast('Batas data tercapai (999)','error');return;}
+
+    const btn = document.getElementById('kj-submit');
+    btn.disabled = true; btn.textContent = '⏳ Menyimpan...';
+    const r = await window.dataSdk.create({
+      type:'kunjungan', pustu:currentPustu,
+      nama, umur:parseInt(umur), nik, alamat, keluhan,
+      skrining_type:'', skrining_data:'', skrining_result:'', tempat_skrining:'',
+      kelurahan:'', kategori:'', deskripsi:'',
+      penyakit:'', jumlah:0, bulan:'',
+      created_at: new Date().toISOString()
+    });
+    btn.disabled = false; btn.textContent = 'Simpan Kunjungan';
+    if(r.isOk){showToast('Kunjungan tersimpan!');navigate('riwayat_kunjungan');}
+    else showToast('Gagal menyimpan','error');
+  }
+
+  // Pemantauan submit
+  if(e.target.closest('#pm-submit')) {
+    e.preventDefault();
+    const kat = document.getElementById('pm-kategori')?.value;
+    const desk = document.getElementById('pm-deskripsi')?.value?.trim();
+    if(!kat||!desk){showToast('Lengkapi semua data','error');return;}
+    if(ALL_DATA.length >= 999){showToast('Batas data tercapai (999)','error');return;}
+
+    const btn = document.getElementById('pm-submit');
+    btn.disabled = true; btn.textContent = '⏳ Menyimpan...';
+    const r = await window.dataSdk.create({
+      type:'pemantauan', pustu:'',
+      nama:'', umur:0, nik:'', alamat:'', keluhan:'',
+      skrining_type:'', skrining_data:'', skrining_result:'', tempat_skrining:'',
+      kelurahan: currentKelurahan, kategori: kat, deskripsi: desk,
+      penyakit:'', jumlah:0, bulan:'',
+      created_at: new Date().toISOString()
+    });
+    btn.disabled = false; btn.textContent = 'Simpan Laporan';
+    if(r.isOk){showToast('Laporan tersimpan!');navigate('pemantauan_data',{kelurahan:currentKelurahan});}
+    else showToast('Gagal menyimpan','error');
+  }
+
+  // Penyakit submit
+  if(e.target.closest('#pny-submit')) {
+    e.preventDefault();
+    const penyakit = document.getElementById('pny-nama')?.value?.trim();
+    const jumlah = document.getElementById('pny-jumlah')?.value;
+    const bulan = document.getElementById('pny-bulan')?.value;
+    if(!penyakit||!jumlah||!bulan){showToast('Lengkapi semua data','error');return;}
+    if(ALL_DATA.length >= 999){showToast('Batas data tercapai (999)','error');return;}
+
+    const btn = document.getElementById('pny-submit');
+    btn.disabled = true; btn.textContent = '⏳ Menyimpan...';
+    const r = await window.dataSdk.create({
+      type:'penyakit', pustu:'',
+      nama:'', umur:0, nik:'', alamat:'', keluhan:'',
+      skrining_type:'', skrining_data:'', skrining_result:'', tempat_skrining:'',
+      kelurahan:'', kategori:'', deskripsi:'',
+      penyakit, jumlah: parseInt(jumlah), bulan,
+      created_at: new Date().toISOString()
+    });
+    btn.disabled = false; btn.textContent = 'Tambah Data';
+    if(r.isOk) showToast('Data penyakit tersimpan!');
+    else showToast('Gagal menyimpan','error');
+  }
+});
+
+// ===== RIWAYAT SKRINING =====
+function renderRiwayatSkrining(isPosyandu=false) {
+  const pustu = isPosyandu ? 'POSYANDU' : currentPustu;
+  const data = getByType('skrining', pustu);
+  const backTarget = isPosyandu ? 'posyandu_menu' : 'pustu_menu';
+
+  let rows = '';
+  if(!data.length) {
+    rows = '<p class="text-gray-400 text-center py-8">Belum ada data skrining</p>';
+  } else {
+    rows = data.map(d => {
+      const checks = SKRINING_TYPES.map(t => {
+        const done = d.skrining_type === t;
+        return `<span class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full ${done?'bg-green-100 text-green-700 font-semibold':'bg-gray-100 text-gray-400'}">${done?'✅':'⬜'} ${t}</span>`;
+      }).join(' ');
+      const details = d.skrining_data ? (() => {
+        try {
+          const p = JSON.parse(d.skrining_data);
+          return Object.entries(p).map(([k,v])=>`${k}: ${typeof v==='number'?Math.round(v*100)/100:v}`).join(', ');
+        } catch(e) { return ''; }
+      })() : '';
+      return `<div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="font-bold text-dark">${d.nama} <span class="font-normal text-gray-500 text-sm">(${d.umur} th)</span></p>
+            <p class="text-xs text-gray-400">NIK: ${d.nik} ${d.tempat_skrining ? '| '+d.tempat_skrining : ''}</p>
+            <div class="flex flex-wrap gap-1 mt-2">${checks}</div>
+            <p class="text-xs mt-2"><span class="font-semibold">Hasil:</span> <span class="${d.skrining_result?.includes('Normal')||d.skrining_result?.includes('Mandiri')||d.skrining_result?.includes('Rendah')?'text-green-600':'text-red-600'} font-semibold">${d.skrining_result||'-'}</span></p>
+            ${details ? `<p class="text-xs text-gray-400 mt-1">Detail: ${details}</p>` : ''}
+          </div>
+          <div class="flex gap-2 flex-shrink-0">
+            <button data-action="delete" data-id="${d.__backendId}" class="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i></button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  return `<div class="fade-in space-y-4">
+    ${backBtn(backTarget)}
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <h2 class="text-xl font-extrabold text-dark">Riwayat Skrining ${isPosyandu?'Posyandu':'PUSTU '+currentPustu}</h2>
+      ${data.length ? `<button onclick="downloadSkrining('${pustu}')" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primaryDark transition"><i data-lucide="download" class="w-4 h-4"></i>Download</button>` : ''}
+    </div>
+    <div class="space-y-3">${rows}</div>
+  </div>`;
+}
+
+function downloadSkrining(pustu) {
+  const data = getByType('skrining', pustu);
+  if(!data.length){showToast('Tidak ada data','error');return;}
+  let csv = 'Nama,Umur,NIK,Jenis Skrining,Hasil,Tempat,Tanggal\n';
+  data.forEach(d=>{
+    csv += `"${d.nama}",${d.umur},"${d.nik}","${d.skrining_type}","${d.skrining_result||''}","${d.tempat_skrining||''}","${d.created_at?new Date(d.created_at).toLocaleDateString('id-ID'):''}"\n`;
+  });
+  const blob = new Blob([csv],{type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `skrining_${pustu}_${Date.now()}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('File CSV berhasil didownload');
+}
+
+// ===== KUNJUNGAN =====
+function renderKunjunganForm() {
+  return `<div class="fade-in space-y-4">
+    ${backBtn('pustu_menu')}
+    <h2 class="text-xl font-extrabold text-dark">Kunjungan Rumah - PUSTU ${currentPustu}</h2>
+    <form class="bg-white rounded-2xl shadow p-6 space-y-4 border border-gray-100" onsubmit="return false;">
+      <div><label class="block text-sm font-semibold mb-1">Nama</label><input type="text" id="kj-nama" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      <div><label class="block text-sm font-semibold mb-1">Umur</label><input type="number" id="kj-umur" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      <div><label class="block text-sm font-semibold mb-1">NIK</label><input type="text" id="kj-nik" maxlength="16" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      <div><label class="block text-sm font-semibold mb-1">Alamat</label><input type="text" id="kj-alamat" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      <div><label class="block text-sm font-semibold mb-1">Keluhan</label><textarea id="kj-keluhan" rows="3" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></textarea></div>
+      <button type="submit" id="kj-submit" class="w-full py-3 bg-gradient-to-r from-primary to-primaryDark text-white rounded-xl font-bold hover:shadow-lg transition">Simpan Kunjungan</button>
+    </form>
+    <button onclick="navigate('riwayat_kunjungan')" class="w-full py-3 bg-white border-2 border-primary text-primary rounded-xl font-bold hover:bg-teal-50 transition">Lihat Riwayat Kunjungan</button>
+  </div>`;
+}
+
+function renderRiwayatKunjungan() {
+  const data = getByType('kunjungan', currentPustu);
+  let rows = '';
+  if(!data.length) rows = '<p class="text-gray-400 text-center py-8">Belum ada data kunjungan</p>';
+  else rows = data.map(d=>`<div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex justify-between items-start">
+    <div>
+      <p class="font-bold text-dark">${d.nama} <span class="font-normal text-gray-500 text-sm">(${d.umur} th)</span></p>
+      <p class="text-xs text-gray-400">NIK: ${d.nik}</p>
+      <p class="text-xs text-gray-500 mt-1">📍 ${d.alamat}</p>
+      <p class="text-sm mt-1">${d.keluhan}</p>
+      <p class="text-xs text-gray-400 mt-1">${d.created_at?new Date(d.created_at).toLocaleDateString('id-ID'):''}</p>
+    </div>
+    <button data-action="delete" data-id="${d.__backendId}" class="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition flex-shrink-0"><i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i></button>
+  </div>`).join('');
+
+  return `<div class="fade-in space-y-4">
+    ${backBtn('kunjungan_form')}
+    <h2 class="text-xl font-extrabold text-dark">Riwayat Kunjungan - PUSTU ${currentPustu}</h2>
+    <div class="space-y-3">${rows}</div>
+  </div>`;
+}
+
+// ===== POSYANDU =====
+function renderPosyanduMenu() {
+  return `<div class="fade-in space-y-4">
+    ${backBtn()}
+    <h2 class="text-xl font-extrabold text-dark">POSYANDU</h2>
+    <div class="grid grid-cols-2 gap-4">
+      ${card('file-plus','Input Data Posyandu','Google Form',"window.open('https://docs.google.com/forms/d/e/1FAIpQLScy-3b1DNbbNjpuvNku2-YT0_JQV8rRGkRvikXJIgcEXPTDvw/viewform?usp=header','_blank')",'from-amber-500 to-amber-600')}
+      ${card('heart-pulse','Skrining Kesehatan','HT, DM, Obesitas, dll',"navigate('posyandu_skrining_select')",'from-rose-500 to-rose-600')}
+      ${card('clipboard-list','Riwayat Skrining','Lihat Data Skrining',"navigate('posyandu_riwayat')",'from-orange-500 to-orange-600')}
+    </div>
+  </div>`;
+}
+
+function renderPosyanduSkriningSelect() {
+  const icons = {HT:'heart',DM:'droplets',ADL:'activity',PUMA:'cigarette',SKILAS:'brain',OBESITAS:'scale',TB:'wind'};
+  return `<div class="fade-in space-y-4">
+    ${backBtn('posyandu_menu')}
+    <h2 class="text-xl font-extrabold text-dark">Skrining Kesehatan - POSYANDU</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      ${SKRINING_TYPES.map(t=>`<div class="card-hover bg-white rounded-2xl shadow p-4 cursor-pointer border border-gray-100 text-center" onclick="currentSkriningType='${t}';navigate('posyandu_skrining_form')">
+        <i data-lucide="${icons[t]||'activity'}" class="w-8 h-8 mx-auto mb-2 text-primary"></i>
+        <span class="font-bold text-sm text-dark">${t}</span>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ===== PEMANTAUAN WILAYAH =====
+function renderPemantauan() {
+  return `<div class="fade-in space-y-4">
+    ${backBtn()}
+    <h2 class="text-xl font-extrabold text-dark">Pemantauan Wilayah</h2>
+    <div class="grid grid-cols-2 gap-4">
+      ${card('map','Kel. Padukuhan Kraton','Laporan & Masalah',"navigate('pemantauan_data',{kelurahan:'Padukuhan Kraton'})",'from-blue-500 to-blue-700')}
+      ${card('map-pin','Kel. Bandengan','Laporan & Masalah',"navigate('pemantauan_data',{kelurahan:'Bandengan'})",'from-sky-500 to-sky-700')}
+    </div>
+  </div>`;
+}
+
+function renderPemantauanData() {
+  const data = ALL_DATA.filter(d=>d.type==='pemantauan'&&d.kelurahan===currentKelurahan);
+  const counts = {kesehatan:0,lingkungan:0,bencana:0,wabah:0};
+  data.forEach(d=>{if(counts[d.kategori]!==undefined)counts[d.kategori]++;});
+
+  let rows = '';
+  if(!data.length) rows = '<p class="text-gray-400 text-center py-4">Belum ada laporan</p>';
+  else rows = data.map(d=>`<div class="bg-white rounded-xl p-4 shadow-sm border ${d.deskripsi?.startsWith('✅')?'border-green-200 bg-green-50':'border-gray-100'} flex justify-between items-start">
+    <div class="flex-1">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="inline-block px-2 py-1 text-xs font-bold rounded-full ${d.kategori==='bencana'?'bg-red-100 text-red-700':d.kategori==='wabah'?'bg-orange-100 text-orange-700':d.kategori==='kesehatan'?'bg-blue-100 text-blue-700':'bg-green-100 text-green-700'}">${d.kategori}</span>
+        ${d.deskripsi?.startsWith('✅')?`<span class="inline-block px-2 py-1 text-xs font-bold rounded-full bg-green-200 text-green-700">✅ Sudah ditindaklanjuti</span>`:''}
+      </div>
+      <p class="text-sm mt-2">${d.deskripsi}</p>
+      <p class="text-xs text-gray-400 mt-1">${d.created_at?new Date(d.created_at).toLocaleDateString('id-ID'):''}</p>
+    </div>
+    <div class="flex gap-2 flex-shrink-0 ml-2">
+      ${d.deskripsi?.startsWith('✅')?`<button onclick="markAsNotDone('${d.__backendId}')" class="p-2 text-green-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Tandai sebagai belum ditindaklanjuti"><i data-lucide="check-circle" class="w-5 h-5 pointer-events-none"></i></button>`:`<button onclick="markAsDone('${d.__backendId}')" class="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition" title="Tandai sudah ditindaklanjuti"><i data-lucide="circle" class="w-5 h-5 pointer-events-none"></i></button>`}
+      <button data-action="delete" data-id="${d.__backendId}" class="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i></button>
+    </div>
+  </div>`).join('');
+
+  return `<div class="fade-in space-y-4">
+    ${backBtn('pemantauan')}
+    <h2 class="text-xl font-extrabold text-dark">Kel. ${currentKelurahan}</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-blue-50 rounded-xl p-3 text-center"><p class="text-2xl font-bold text-blue-600">${counts.kesehatan}</p><p class="text-xs text-blue-500 font-medium">Kesehatan</p></div>
+      <div class="bg-green-50 rounded-xl p-3 text-center"><p class="text-2xl font-bold text-green-600">${counts.lingkungan}</p><p class="text-xs text-green-500 font-medium">Lingkungan</p></div>
+      <div class="bg-red-50 rounded-xl p-3 text-center"><p class="text-2xl font-bold text-red-600">${counts.bencana}</p><p class="text-xs text-red-500 font-medium">Bencana</p></div>
+      <div class="bg-orange-50 rounded-xl p-3 text-center"><p class="text-2xl font-bold text-orange-600">${counts.wabah}</p><p class="text-xs text-orange-500 font-medium">Wabah</p></div>
+    </div>
+    <button onclick="navigate('pemantauan_form')" class="w-full py-3 bg-gradient-to-r from-primary to-primaryDark text-white rounded-xl font-bold hover:shadow-lg transition flex items-center justify-center gap-2"><i data-lucide="plus" class="w-5 h-5"></i>Tambah Laporan</button>
+    <div class="space-y-3">${rows}</div>
+  </div>`;
+}
+
+async function markAsDone(recordId) {
+  const rec = ALL_DATA.find(d => d.__backendId === recordId);
+  if(rec) {
+    const updatedRec = {...rec, deskripsi: '✅ ' + rec.deskripsi};
+    const r = await window.dataSdk.update(updatedRec);
+    if(r.isOk) {
+      showToast('Permasalahan ditandai sudah ditindaklanjuti ✅');
+    } else {
+      showToast('Gagal mengupdate status', 'error');
+    }
+  }
+}
+
+async function markAsNotDone(recordId) {
+  const rec = ALL_DATA.find(d => d.__backendId === recordId);
+  if(rec) {
+    const updatedRec = {...rec, deskripsi: rec.deskripsi.replace('✅ ', '')};
+    const r = await window.dataSdk.update(updatedRec);
+    if(r.isOk) {
+      showToast('Status permasalahan direset');
+    } else {
+      showToast('Gagal mengupdate status', 'error');
+    }
+  }
+}
+
+function renderPemantauanForm() {
+  return `<div class="fade-in space-y-4">
+    ${backBtn('pemantauan_data')}
+    <h2 class="text-xl font-extrabold text-dark">Laporan - Kel. ${currentKelurahan}</h2>
+    <form class="bg-white rounded-2xl shadow p-6 space-y-4 border border-gray-100" onsubmit="return false;">
+      <div><label class="block text-sm font-semibold mb-1">Kategori</label>
+        <select id="pm-kategori" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+          <option value="">Pilih kategori</option>
+          <option value="kesehatan">Masalah Kesehatan</option>
+          <option value="lingkungan">Masalah Lingkungan</option>
+          <option value="bencana">Bencana Alam</option>
+          <option value="wabah">Wabah</option>
+        </select></div>
+      <div><label class="block text-sm font-semibold mb-1">Deskripsi</label><textarea id="pm-deskripsi" rows="3" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></textarea></div>
+      <button type="submit" id="pm-submit" class="w-full py-3 bg-gradient-to-r from-primary to-primaryDark text-white rounded-xl font-bold hover:shadow-lg transition">Simpan Laporan</button>
+    </form>
+  </div>`;
+}
+
+// ===== 10 BESAR PENYAKIT =====
+function renderPenyakit() {
+  const data = getByType('penyakit');
+  const bulanList = [...new Set(data.map(d=>d.bulan).filter(Boolean))].sort().reverse();
+  const selectedBulan = bulanList[0] || '';
+  const filtered = selectedBulan ? data.filter(d=>d.bulan===selectedBulan) : data;
+  const sorted = [...filtered].sort((a,b)=>(b.jumlah||0)-(a.jumlah||0)).slice(0,10);
+  const chartData = sorted.map(d=>({label:d.penyakit||'?',value:d.jumlah||0}));
+
+  return `<div class="fade-in space-y-4">
+    ${backBtn()}
+    <h2 class="text-xl font-extrabold text-dark">10 Besar Penyakit</h2>
+    <form class="bg-white rounded-2xl shadow p-6 space-y-4 border border-gray-100" onsubmit="return false;">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div><label class="block text-sm font-semibold mb-1">Nama Penyakit</label><input type="text" id="pny-nama" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+        <div><label class="block text-sm font-semibold mb-1">Jumlah Kasus</label><input type="number" id="pny-jumlah" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+        <div><label class="block text-sm font-semibold mb-1">Bulan</label><input type="month" id="pny-bulan" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary focus:border-primary outline-none" required></div>
+      </div>
+      <button type="submit" id="pny-submit" class="px-6 py-2.5 bg-gradient-to-r from-primary to-primaryDark text-white rounded-xl font-bold hover:shadow-lg transition">Tambah Data</button>
+    </form>
+    ${sorted.length ? `<div class="bg-white rounded-2xl shadow p-6 border border-gray-100">
+      <h3 class="font-bold text-dark mb-4">${selectedBulan ? 'Bulan: '+selectedBulan : 'Semua Data'}</h3>
+      ${barChart(chartData)}
+    </div>` : ''}
+    ${data.length ? `<div class="space-y-2">${data.map(d=>`<div class="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex justify-between items-center">
+      <div><span class="font-semibold text-sm">${d.penyakit}</span> <span class="text-gray-400 text-xs">| ${d.bulan} | ${d.jumlah} kasus</span></div>
+      <button data-action="delete" data-id="${d.__backendId}" class="p-1.5 text-red-400 hover:text-red-600 rounded"><i data-lucide="trash-2" class="w-4 h-4 pointer-events-none"></i></button>
+    </div>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+// ===== ALKES =====
+function renderAlkes() {
+  return `<div class="fade-in space-y-4">
+    ${backBtn()}
+    <h2 class="text-xl font-extrabold text-dark">Alat Kesehatan</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <a href="https://s.shopee.co.id/1BIbnbqHKM?share_channel_code=1" target="_blank" rel="noopener noreferrer" class="card-hover bg-white rounded-2xl shadow p-6 border border-gray-100 text-center block">
+        <svg viewBox="0 0 60 60" class="w-16 h-16 mx-auto mb-3"><rect x="15" y="5" width="30" height="50" rx="5" fill="#0d9488" stroke="#134e4a" stroke-width="1.5"/><rect x="20" y="10" width="20" height="15" rx="3" fill="#e0f2fe"/><circle cx="30" cy="38" r="3" fill="#f59e0b"/><rect x="22" y="30" width="16" height="2" rx="1" fill="white"/></svg>
+        <h3 class="font-bold text-dark">Easy Touch</h3>
+        <p class="text-xs text-gray-500">Strip Gula, Asam Urat, Kolesterol</p>
+      </a>
+      <a href="https://s.shopee.co.id/4AvpXUOcgD" target="_blank" rel="noopener noreferrer" class="card-hover bg-white rounded-2xl shadow p-6 border border-gray-100 text-center block">
+        <svg viewBox="0 0 60 60" class="w-16 h-16 mx-auto mb-3"><rect x="15" y="5" width="30" height="50" rx="5" fill="#3b82f6" stroke="#1e40af" stroke-width="1.5"/><rect x="20" y="10" width="20" height="15" rx="3" fill="#e0f2fe"/><circle cx="30" cy="38" r="3" fill="#f59e0b"/><rect x="22" y="30" width="16" height="2" rx="1" fill="white"/></svg>
+        <h3 class="font-bold text-dark">Nesco</h3>
+        <p class="text-xs text-gray-500">Strip Gula, Asam Urat, Kolesterol</p>
+      </a>
+      <a href="https://s.shopee.co.id/7V4AySMLVS" target="_blank" rel="noopener noreferrer" class="card-hover bg-white rounded-2xl shadow p-6 border border-gray-100 text-center block">
+        <svg viewBox="0 0 60 60" class="w-16 h-16 mx-auto mb-3"><ellipse cx="30" cy="35" rx="18" ry="14" fill="#ef4444" stroke="#b91c1c" stroke-width="1.5"/><rect x="22" y="12" width="16" height="20" rx="3" fill="#fee2e2"/><text x="30" y="26" text-anchor="middle" font-size="7" fill="#ef4444" font-weight="bold">BP</text><rect x="12" y="38" width="8" height="3" rx="1" fill="#fca5a5"/></svg>
+        <h3 class="font-bold text-dark">Tensi Digital</h3>
+        <p class="text-xs text-gray-500">Alat Ukur Tekanan Darah</p>
+      </a>
+      <a href="https://id.shp.ee/8fzobb2w?smtt=0.0.3" target="_blank" rel="noopener noreferrer" class="card-hover bg-gradient-to-br from-orange-400 to-red-500 rounded-2xl shadow p-6 border border-red-200 text-center block">
+        <svg viewBox="0 0 60 60" class="w-16 h-16 mx-auto mb-3"><path d="M10 15 Q10 10 15 10 L45 10 Q50 10 50 15 L50 45 Q50 50 45 50 L15 50 Q10 50 10 45 Z" fill="white" stroke="#ff6b00" stroke-width="1.5"/><text x="30" y="35" text-anchor="middle" font-size="20" fill="#ff6b00" font-weight="bold">🛒</text></svg>
+        <h3 class="font-bold text-white">Toko Kami</h3>
+        <p class="text-xs text-white/90">Kunjungi Profil Shopee</p>
+      </a>
+    </div>
+  </div>`;
+}
+
+// ===== INIT =====
+renderCurrentView();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f682a33201dde6c',t:'MTc3NzkwNDYyMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
